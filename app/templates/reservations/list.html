@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Pacote</th>
+                <th>Pessoas</th>
+                <th>Agente</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.customer_name }}</td>
+                <td>{{ reservation.package.destination }}</td>
+                <td>{{ reservation.num_people }}</td>
+                <td>{{ reservation.agent.name }}</td>
+                <td>
+                    <span class="badge bg-{{ 
+                        'success' if reservation.status == 'confirmed' else
+                        'warning' if reservation.status == 'pending' else
+                        'danger' if reservation.status == 'cancelled' else
+                        'info' if reservation.status == 'completed' else
+                        'secondary'
+                    }}">
+                        {{ reservation.status|capitalize }}
+                    </span>
+                </td>
+                <td>{{ reservation.created_at.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    <div class="btn-group">
+                        {% if reservation.status == 'confirmed' %}
+                        <a href="{{ url_for('main.checkin_reservation', reservation_id=reservation.id) }}" 
+                           class="btn btn-sm btn-success" title="Check-in">
+                            <i class="bi bi-check-circle"></i>
+                        </a>
+                        <a href="{{ url_for('main.cancel_reservation', reservation_id=reservation.id) }}" 
+                           class="btn btn-sm btn-danger" title="Cancelar">
+                            <i class="bi bi-x-circle"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center text-muted">
+                    Nenhuma reserva encontrada.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

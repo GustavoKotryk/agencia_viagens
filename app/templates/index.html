@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            
+            {% if not current_user.is_authenticated %}
+            <p>Faça login para acessar o sistema.</p>
+            <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}" role="button">
+                <i class="bi bi-box-arrow-in-right"></i> Fazer Login
+            </a>
+            {% else %}
+            <div class="d-grid gap-2 d-md-flex">
+                <a class="btn btn-primary btn-lg" href="{{ url_for('main.dashboard') }}" role="button">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a class="btn btn-outline-primary btn-lg" href="{{ url_for('main.packages') }}" role="button">
+                    <i class="bi bi-briefcase"></i> Ver Pacotes
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if packages %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h2>Pacotes Disponíveis</h2>
+        <div class="row">
+            {% for package in packages %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ package.destination }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            {{ package.category|capitalize }}
+                        </h6>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                De {{ package.start_date.strftime('%d/%m/%Y') }} 
+                                até {{ package.end_date.strftime('%d/%m/%Y') }}
+                            </small>
+                        </p>
+                        <p class="card-text">
+                            <strong>R$ {{ "%.2f"|format(package.price) }}</strong>
+                        </p>
+                        <p class="card-text">
+                            Vagas: {{ package.current_bookings }} / {{ package.max_capacity }}
+                        </p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('main.create_reservation', package_id=package.id) }}" 
+                           class="btn btn-primary btn-sm">
+                            Fazer Reserva
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

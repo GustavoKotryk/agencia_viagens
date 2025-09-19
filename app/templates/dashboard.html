@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total de Pacotes</h5>
+                <h2 class="card-text">{{ total_packages }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total de Reservas</h5>
+                <h2 class="card-text">{{ total_reservations }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Reservas Pendentes</h5>
+                <h2 class="card-text">{{ pending_reservations }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Usuário</h5>
+                <p class="card-text">{{ current_user.name }}</p>
+                <small>{{ current_user.role|capitalize }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Reservas Recentes</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_reservations %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Pacote</th>
+                                <th>Pessoas</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in recent_reservations %}
+                            <tr>
+                                <td>{{ reservation.customer_name }}</td>
+                                <td>{{ reservation.package.destination }}</td>
+                                <td>{{ reservation.num_people }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 
+                                        'success' if reservation.status == 'confirmed' else
+                                        'warning' if reservation.status == 'pending' else
+                                        'danger' if reservation.status == 'cancelled' else
+                                        'info'
+                                    }}">
+                                        {{ reservation.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td>{{ reservation.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Nenhuma reserva encontrada.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="d-grid gap-2 d-md-flex">
+            <a href="{{ url_for('main.packages') }}" class="btn btn-primary me-2">
+                <i class="bi bi-briefcase"></i> Gerenciar Pacotes
+            </a>
+            <a href="{{ url_for('main.reservations') }}" class="btn btn-success me-2">
+                <i class="bi bi-calendar-check"></i> Gerenciar Reservas
+            </a>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-dark">
+                <i class="bi bi-gear"></i> Painel Admin
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
