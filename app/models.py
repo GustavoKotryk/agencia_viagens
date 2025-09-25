@@ -9,7 +9,7 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(200), nullable=False)
     name = db.Column(db.String(100), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="agent")
-    created_at = db.Column(db.DateTime, default=datetime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
    
     reservations = db.relationship('Reservation', backref='agent', lazy=True)
@@ -33,7 +33,7 @@ class TravelPackage(db.Model):
     min_capacity = db.Column(db.Integer, nullable=False, default=1)
     current_bookings = db.Column(db.Integer, default=0)
     is_active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, default=datetime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     
     reservations = db.relationship('Reservation', backref='package', lazy=True)
@@ -46,8 +46,8 @@ class Reservation(db.Model):
     num_people = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20), default='pending')  
     special_requests = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime)
-    updated_at = db.Column(db.DateTime, default=datetime, onupdate=datetime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)   
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
   
     package_id = db.Column(db.Integer, db.ForeignKey('travel_package.id'), nullable=False)
@@ -57,7 +57,7 @@ class Transaction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     action = db.Column(db.String(50), nullable=False) 
     details = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
