@@ -67,7 +67,6 @@ def create_reservation(package_id):
         
         package.current_bookings += form.num_people.data
         
-        # Check if minimum capacity is reached
         if package.current_bookings >= package.min_capacity:
             flash('Capacidade mínima atingida para este pacote!', 'success')
         
